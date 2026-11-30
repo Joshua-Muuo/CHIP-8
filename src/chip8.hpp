@@ -1,7 +1,8 @@
 #pragma once
 #include <array>
-#include "types.hpp"
 #include <string>
+#include <bitset>
+#include "types.hpp"
 #include "clock.hpp"
 
 #define KB 1024
@@ -14,7 +15,7 @@ public:
     CHIP8();
     void loadROM(const std::string& romFile);
 	
-    const std::array<bool, ROWS * COLS>& getDisplay();
+    const std::bitset<ROWS * COLS>& getDisplay();
 	void setKey(u8 keyValue, bool pressed = true);
 
     void run();
@@ -39,7 +40,7 @@ private:
 	const u8& getRegister(const Registers& reg) const;
 private: 
     std::array<u8, 4 * KB> mMemory{};
-    std::array<bool, ROWS * COLS> mDisplay{};
+    std::bitset<ROWS * COLS> mDisplay{};
     std::array<bool, 16> mKeyMap{};
     std::array<u8, 16> mRegisters{};
     std::array<u16, 16> mStack{};

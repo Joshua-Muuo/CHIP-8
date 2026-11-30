@@ -12,7 +12,7 @@ namespace
 		static std::random_device rd;
 		static std::mt19937 gen(rd());
 
-		static std::uniform_int_distribution<u8> distrib(0, 255);
+		static std::uniform_int_distribution<i32> distrib(0, 255);
 		return distrib(gen);
 	}
 };
@@ -87,7 +87,7 @@ void CHIP8::loadROM(const std::string& romFile)
     }
 }
 
-const std::array<bool, CHIP8::ROWS * CHIP8::COLS>& CHIP8::getDisplay()
+const std::bitset<CHIP8::ROWS * CHIP8::COLS>& CHIP8::getDisplay()
 {
     return mDisplay;
 }
@@ -147,7 +147,7 @@ void CHIP8::execute()
 				case 0xE0:
 				{
 					// 00E0 clears the screen
-					mDisplay.fill(BLACK);
+					mDisplay.reset();
 					break;
 				}
 				case 0xEE:
@@ -365,12 +365,12 @@ void CHIP8::execute()
 
                     u32 index{(y + n) * COLS + x + dx};
 					if (index >= mDisplay.size()) break;
-                    u8 bit{static_cast<u8>((byte >> (7 - dx)) & 1)};
+                    bool bit{static_cast<bool>((byte >> (7 - dx)) & 1)};
 
                     if (mDisplay[index] && bit)
                         getRegister(Registers::VF) = 1;
                     
-                    mDisplay[index] ^= bit;
+                    if (bit) mDisplay[index].flip();
                 }
             }
         }
@@ -488,7 +488,7 @@ void CHIP8::run()
 	i32 ticks;
 	if ((ticks = mInstructionClock.tick()) && (!mWaitingForKeyPress || mKeyJustPressed))
 	{
-		for (i32 _; _ < ticks; ++_)
+		for (i32 tick{}; tick < ticks; ++tick)
 		{
 			fetch(); 
 			execute(); 
@@ -497,7 +497,7 @@ void CHIP8::run()
 
 	if ((ticks = mTimerClock.tick()))
 	{
-		for (i32 _; _ < ticks; ++_)
+		for (i32 tick{}; tick < ticks; ++tick)
 		{
 			if (mDelayTimer > 0) --mDelayTimer;
 			if (mSoundTimer > 0) --mSoundTimer;
