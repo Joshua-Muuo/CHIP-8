@@ -22,7 +22,7 @@ public:
 private:
     void drawDisplay();
 private:
-    static constexpr u32 PIXEL_SIZE{10u};
+    static constexpr u32 PIXEL_SIZE{35u};
     static constexpr u32 WINDOW_WIDTH{CHIP8::COLS * PIXEL_SIZE},
                          WINDOW_HEIGHT{CHIP8::ROWS * PIXEL_SIZE};
 private:
