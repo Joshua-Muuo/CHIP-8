@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15...4.4)
 set(CMAKE_CXX_STANDARD 23)
 
-project(main VERSION 1.0)
+project(CHIP8 VERSION 1.0)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(FetchContent)
 
@@ -44,5 +44,5 @@ FetchContent_Declare(
 set(IMGUI_SFML_FIND_SFML OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(imgui-sfml)
 
-add_executable(main ${SRC_FILES})
-target_link_libraries(main SFML::Graphics SFML::Audio SFML::System ImGui-SFML::ImGui-SFML)	
+add_executable(${PROJECT_NAME} ${SRC_FILES})
+target_link_libraries(${PROJECT_NAME} SFML::Graphics SFML::Audio SFML::System ImGui-SFML::ImGui-SFML)	
