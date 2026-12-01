@@ -1,6 +1,5 @@
 #pragma once
 #include <chrono>
-#include <format>
 #include "types.hpp"
 
 class Clock
@@ -34,7 +33,12 @@ class Clock
 			return ticks;
 		}
 
-		
+		void changeTickTime(f64 timePerTick)
+		{
+			using namespace std::chrono_literals;
+			mTimePerTick = timePerTick * 1ms;
+		}
+
 	private:
 		ClockType::time_point mLast;
 		milliseconds mDeltaTime, mTimePerTick;
