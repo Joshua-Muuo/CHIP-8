@@ -1,5 +1,7 @@
 #include "window.hpp"
 #include "SFML/Window/Keyboard.hpp"
+#include "imgui-SFML.h"
+#include "imgui.h"
 #include <print>
 
 Window::Window(const Config& config)
@@ -21,6 +23,14 @@ Window::Window(const Config& config)
             config.title
         );
     }
+
+	if (!ImGui::SFML::Init(mWindow))
+		std::println(stderr, "imgui-SFML could not be properly initialized");
+}
+
+Window::~Window()
+{
+	ImGui::SFML::Shutdown();
 }
 
 bool Window::isOpen()
@@ -32,27 +42,34 @@ void Window::pollEvents()
 {
     while (const std::optional event{mWindow.pollEvent()})
     {
+		ImGui::SFML::ProcessEvent(mWindow, *event);
         if (event->is<sf::Event::Closed>()) 
             mWindow.close();
     }
 
 	for (const auto& [key, keyValue] : mKeyMap)
 		mCHIP8.setKey(keyValue, sf::Keyboard::isKeyPressed(key));
-	
-    
 }
 
-void Window::draw()
+void Window::draw(const sf::Time& dt)
 {
+    // mCHIP8.run();
+
+	ImGui::SFML::Update(mWindow, dt);
+	ImGui::Begin("Hello, world!");
+	ImGui::Text("test");
+	ImGui::Button("Click me");
+	ImGui::End();
+
     mWindow.clear();
-    mCHIP8.run();
     drawDisplay();
+	ImGui::SFML::Render(mWindow);
     mWindow.display();
 }
 
 void Window::drawDisplay()
 {
-    static sf::RectangleShape rect{{PIXEL_SIZE, PIXEL_SIZE}};
+    sf::RectangleShape rect{{PIXEL_SIZE, PIXEL_SIZE}};
     const auto& chip8Display{mCHIP8.getDisplay()};
     for (u32 y{}; y < CHIP8::ROWS; ++y)
     {

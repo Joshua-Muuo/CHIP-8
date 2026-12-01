@@ -15,10 +15,11 @@ public:
     
 public:
     Window(const Config& config);
+	~Window();
 
     bool isOpen();
     void pollEvents();
-    void draw();
+    void draw(const sf::Time& dt);
 private:
     void drawDisplay();
 private:
