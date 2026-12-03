@@ -16,10 +16,10 @@ namespace
 		return distrib(gen);
 	}
 };
+
 CHIP8::CHIP8()
 {
     initRAM();
-    loadROM("roms/tetris.ch8");
 }
 
 void CHIP8::initRAM()
@@ -46,6 +46,33 @@ void CHIP8::initRAM()
     };
 
     std::ranges::copy(font, mMemory.begin() + FONT_LOCATION);
+}
+
+void CHIP8::reset()
+{
+	mDisplay.reset();
+	mMemory.fill(0);
+	initRAM();
+
+    mRegisters.fill(0);
+    mStack.fill(0);
+    mDelayTimer = 60; mSoundTimer = 60;
+    mSP = 0;
+
+	mInstructionClock.reset();
+	mTimerClock.reset();
+}
+
+void CHIP8::pause()
+{
+	mInstructionClock.pause();
+	mTimerClock.pause();
+}
+
+void CHIP8::unpause()
+{
+	mInstructionClock.unpause();
+	mTimerClock.unpause();
 }
 
 void CHIP8::loadROM(const std::string& romFile)

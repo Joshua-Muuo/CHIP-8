@@ -20,6 +20,9 @@ public:
 	void setTickSpeed(i32 instructionsPerSecond);
 
     void run();
+	void reset();
+	void pause();
+	void unpause();
 private:
     static constexpr bool BLACK{0}, WHITE{1};
     static constexpr u32 FONT_LOCATION{0x050};
