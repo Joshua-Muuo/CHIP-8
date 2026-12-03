@@ -2,6 +2,7 @@
 #include "SFML/Window/Keyboard.hpp"
 #include "imgui-SFML.h"
 #include "imgui.h"
+
 #include <print>
 
 Window::Window(const Config& config)
@@ -53,7 +54,8 @@ void Window::pollEvents()
 
 void Window::draw(const sf::Time& dt)
 {
-    mCHIP8.run();
+	if(!mCurrentLoadedRom.empty())
+		mCHIP8.run();
 
 	ImGui::SFML::Update(mWindow, dt);
     mWindow.clear();
@@ -87,16 +89,41 @@ void Window::drawImguiWindow()
 {
 	ImGui::Begin("Config Menu");
 
-	ImGui::Text("Tick Speed");
 	static i32 tickSpeed{500};
-	if(ImGui::SliderInt("##TickSpeed", &tickSpeed, 400, 1000) )
-	{
-		mCHIP8.setTickSpeed(tickSpeed);
-		std::println("Changed tick speed to {}", tickSpeed);
-	}
+	ImGui::Text("Current ROM: %s", mCurrentLoadedRom.c_str());
 	ImGui::NewLine();
 
-	ImGui::Button("Click me");
+	ImGui::Text("Tick Speed");
+	if(ImGui::SliderInt("##TickSpeed", &tickSpeed, 400, 1000) )
+		mCHIP8.setTickSpeed(tickSpeed);
+	ImGui::NewLine();
+
+	const auto& currentRoms{mRomViewer.getCurrentRoms()};
+	static i32 currentRom{};
+
+	if (ImGui::BeginCombo("##RomSelector", currentRoms[currentRom].c_str())) // Second param is the preview label
+	{
+		for (i32 i{}; i < currentRoms.size(); ++i)
+		{
+			bool isSelected = (currentRom == i);
+			if (ImGui::Selectable(currentRoms[i].c_str(), isSelected))
+				currentRom = i;
+
+			if (isSelected)
+				ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
+
+	if(ImGui::Button("Load ROM"))
+	{
+		mCurrentLoadedRom = currentRoms[currentRom];
+		mCHIP8.reset();
+		mCHIP8.loadROM(mCurrentLoadedRom);
+	}
+
+	if(ImGui::Button("Update ROMs"))
+		mRomViewer.updateCurrentRoms();
 	ImGui::End();
 
 }

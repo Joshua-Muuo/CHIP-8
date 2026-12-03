@@ -1,6 +1,7 @@
 #pragma once
 #include "SFML/Window/Keyboard.hpp"
 #include "chip8.hpp"
+#include "rom_viewer.hpp"
 #include <string>
 #include <SFML/Graphics.hpp>
 #include <unordered_map>
@@ -31,6 +32,8 @@ private:
 private:
     sf::RenderWindow mWindow;
     CHIP8 mCHIP8;
+	RomViewer mRomViewer;
+	std::string mCurrentLoadedRom{};
 	std::unordered_map<sf::Keyboard::Key, u8> mKeyMap
 	{
 		{
