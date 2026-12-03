@@ -106,6 +106,11 @@ void CHIP8::setKey(u8 keyValue, bool on)
 	mKeyMap[keyValue] = on;
 }
 
+void CHIP8::setTickSpeed(i32 instructionsPerSecond)
+{
+	mInstructionClock.changeTickTime(1000.0 / instructionsPerSecond);
+}
+
 
 void CHIP8::fetch()
 {

@@ -53,15 +53,11 @@ void Window::pollEvents()
 
 void Window::draw(const sf::Time& dt)
 {
-    // mCHIP8.run();
+    mCHIP8.run();
 
 	ImGui::SFML::Update(mWindow, dt);
-	ImGui::Begin("Hello, world!");
-	ImGui::Text("test");
-	ImGui::Button("Click me");
-	ImGui::End();
-
     mWindow.clear();
+	drawImguiWindow();
     drawDisplay();
 	ImGui::SFML::Render(mWindow);
     mWindow.display();
@@ -85,5 +81,23 @@ void Window::drawDisplay()
             mWindow.draw(rect);
         }
     }
+}
+
+void Window::drawImguiWindow()
+{
+	ImGui::Begin("Config Menu");
+
+	ImGui::Text("Tick Speed");
+	static i32 tickSpeed{500};
+	if(ImGui::SliderInt("##TickSpeed", &tickSpeed, 400, 1000) )
+	{
+		mCHIP8.setTickSpeed(tickSpeed);
+		std::println("Changed tick speed to {}", tickSpeed);
+	}
+	ImGui::NewLine();
+
+	ImGui::Button("Click me");
+	ImGui::End();
+
 }
 

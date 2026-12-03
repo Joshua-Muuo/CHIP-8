@@ -1,4 +1,5 @@
 #pragma once
+#include "SFML/Window/Keyboard.hpp"
 #include "chip8.hpp"
 #include <string>
 #include <SFML/Graphics.hpp>
@@ -22,6 +23,7 @@ public:
     void draw(const sf::Time& dt);
 private:
     void drawDisplay();
+	void drawImguiWindow();
 private:
     static constexpr u32 PIXEL_SIZE{35u};
     static constexpr u32 WINDOW_WIDTH{CHIP8::COLS * PIXEL_SIZE},

@@ -17,6 +17,7 @@ public:
 	
     const std::bitset<ROWS * COLS>& getDisplay();
 	void setKey(u8 keyValue, bool pressed = true);
+	void setTickSpeed(i32 instructionsPerSecond);
 
     void run();
 private:
