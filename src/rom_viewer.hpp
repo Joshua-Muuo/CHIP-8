@@ -1,17 +1,17 @@
 #pragma once
 #include <string>
 #include <vector>
-#include <filesystem>
 
 class RomViewer
 {
 public:
 	RomViewer(const std::string& romsPath = "roms/");
 	void updateCurrentRoms();
-	const auto& getCurrentRoms();
+	const std::vector<std::string>& getCurrentRoms();
 	void changeRomPath(const std::string& romsPath);
+	const std::string& getRomPath();
 
 private:
-	std::vector<std::filesystem::path> mCurrentRoms{};
+	std::vector<std::string> mCurrentRoms{};
 	std::string mRomsPath;
 };

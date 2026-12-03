@@ -1,4 +1,5 @@
 #include "rom_viewer.hpp"
+#include <filesystem>
 
 RomViewer::RomViewer(const std::string& romsPath):
 mRomsPath{romsPath}
@@ -9,6 +10,8 @@ mRomsPath{romsPath}
 void RomViewer::updateCurrentRoms()
 {
 	namespace fs = std::filesystem;
+
+	mCurrentRoms.clear();
 	for (const auto& entry : fs::directory_iterator(mRomsPath))
 	{
 		if (!entry.is_regular_file())
@@ -18,11 +21,11 @@ void RomViewer::updateCurrentRoms()
 		if (entryPath.extension() != ".rom" && entryPath.extension() != ".ch8")
 			continue;
 
-		mCurrentRoms.push_back(entry.path());
+		mCurrentRoms.push_back(entryPath.string());
 	}
 }
 
-const auto& RomViewer::getCurrentRoms()
+const std::vector<std::string>& RomViewer::getCurrentRoms()
 {
 	return mCurrentRoms;
 }
@@ -30,6 +33,11 @@ const auto& RomViewer::getCurrentRoms()
 void RomViewer::changeRomPath(const std::string& romsPath)
 {
 	mRomsPath = romsPath;
+}
+
+const std::string& RomViewer::getRomPath()
+{
+	return mRomsPath;
 }
 
 
