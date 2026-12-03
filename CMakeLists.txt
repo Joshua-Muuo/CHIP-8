@@ -9,6 +9,7 @@ set(SRC_FILES
 	src/main.cpp 
     src/chip8.cpp
     src/window.cpp
+	src/rom_viewer.cpp
 )
 
 FetchContent_Declare(
