@@ -19,6 +19,8 @@ class Clock
 			using namespace std::chrono_literals;
 			const auto now{chr::steady_clock::now()};
 			const auto elapsedTime{chr::duration_cast<milliseconds>(now - mLast)};
+
+			if (mPaused) return -1;
 			mDeltaTime += elapsedTime;
 			
 			bool timerDone{mDeltaTime >= mTimePerTick};
@@ -39,7 +41,18 @@ class Clock
 			mTimePerTick = timePerTick * 1ms;
 		}
 
+
+		void reset()
+		{
+			namespace chr = std::chrono;
+			mLast = chr::steady_clock::now();
+		}
+
+		void pause()   { mPaused = true; }
+		void unpause() { mPaused = false; }
+
 	private:
 		ClockType::time_point mLast;
 		milliseconds mDeltaTime, mTimePerTick;
+		bool mPaused{false};
 };
