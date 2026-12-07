@@ -3,6 +3,7 @@
 #include "imgui-SFML.h"
 #include "imgui.h"
 
+#include <numbers>
 #include <print>
 
 Window::Window(const Config& config)
@@ -27,6 +28,8 @@ Window::Window(const Config& config)
 
 	if (!ImGui::SFML::Init(mWindow))
 		std::println(stderr, "imgui-SFML could not be properly initialized");
+
+	loadSound(440);
 }
 
 Window::~Window()
@@ -59,6 +62,18 @@ void Window::draw(const sf::Time& dt)
 
 	ImGui::SFML::Update(mWindow, dt);
     mWindow.clear();
+
+
+	if (mCHIP8.playingSound() && !mCurrentLoadedRom.empty() 
+			&& mSound.getStatus() != sf::Sound::Status::Playing)
+		mSound.play();
+
+	else if (!mCHIP8.playingSound())
+		mSound.stop();
+
+
+	if (mCHIP8.playingSound())
+		std::println("should be playing sound");
 	drawImguiWindow();
     drawDisplay();
 	ImGui::SFML::Render(mWindow);
@@ -126,5 +141,33 @@ void Window::drawImguiWindow()
 		mRomViewer.updateCurrentRoms();
 	ImGui::End();
 
+}
+
+void Window::loadSound(f64 frequency)
+{
+	const u32 sampleRate{44100}, channelCount{1};
+	const f64 duration{1.0}, amplitude{20000};
+
+	const usize totalSamples{static_cast<usize>(sampleRate * duration * channelCount)};
+
+	std::vector<i16> samples(totalSamples);
+	for (usize i{}; i < samples.size(); ++i)
+	{
+		const f64 t{static_cast<f64>(i) / sampleRate};
+		i16 sample{static_cast<i16>(amplitude * std::sin(2 * std::numbers::pi * frequency * t))};
+		samples[i] = sample;
+	}
+
+	const std::vector<sf::SoundChannel> channelMap{
+        sf::SoundChannel::Mono
+    };
+	if (!mSoundBuffer.loadFromSamples(samples.data(), samples.size(), channelCount, sampleRate, channelMap))
+	{
+		std::println(stderr, "Error loading audio");
+		return;
+	}
+
+	mSound.setBuffer(mSoundBuffer);
+	mSound.setLooping(true);
 }
 

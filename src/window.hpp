@@ -4,6 +4,7 @@
 #include "rom_viewer.hpp"
 #include <string>
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <unordered_map>
 
 class Window
@@ -25,6 +26,7 @@ public:
 private:
     void drawDisplay();
 	void drawImguiWindow();
+	void loadSound(f64 frequency);
 private:
     static constexpr u32 PIXEL_SIZE{35u};
     static constexpr u32 WINDOW_WIDTH{CHIP8::COLS * PIXEL_SIZE},
@@ -34,6 +36,8 @@ private:
     CHIP8 mCHIP8;
 	RomViewer mRomViewer;
 	std::string mCurrentLoadedRom{};
+	sf::SoundBuffer mSoundBuffer;
+	sf::Sound mSound{mSoundBuffer};
 	std::unordered_map<sf::Keyboard::Key, u8> mKeyMap
 	{
 		{
