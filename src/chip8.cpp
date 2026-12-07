@@ -25,7 +25,7 @@ CHIP8::CHIP8()
 void CHIP8::initRAM()
 {
     mPC = PC_INITIAL;
-    std::array<u8, 5 * 16> font{
+    static const std::array<u8, 5 * 16> font{
     // font from  https://tobiasvl.github.io/blog/write-a-chip-8-emulator/
 	0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -45,19 +45,23 @@ void CHIP8::initRAM()
     0xF0, 0x80, 0xF0, 0x80, 0x80  // F
     };
 
+	mMemory.fill(0);
     std::ranges::copy(font, mMemory.begin() + FONT_LOCATION);
 }
 
 void CHIP8::reset()
 {
 	mDisplay.reset();
-	mMemory.fill(0);
 	initRAM();
 
     mRegisters.fill(0);
     mStack.fill(0);
+	mKeyMap.fill(false);
+
+	mWaitingForKeyPress = false; mKeyJustPressed = false;
     mDelayTimer = 60; mSoundTimer = 60;
-    mSP = 0;
+    mSP = 0; mI = 0;
+
 
 	mInstructionClock.reset();
 	mTimerClock.reset();
@@ -138,6 +142,10 @@ void CHIP8::setTickSpeed(i32 instructionsPerSecond)
 	mInstructionClock.changeTickTime(1000.0 / instructionsPerSecond);
 }
 
+bool CHIP8::playingSound()
+{
+	return mSoundTimer > 0;
+}
 
 void CHIP8::fetch()
 {
